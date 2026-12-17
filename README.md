@@ -129,4 +129,8 @@ MIT
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, ...). The `Release Please` workflow keeps a release PR up to date on `main`;
 merging it updates `CHANGELOG.md`, bumps `VERSION` in `dev-stack-tray`, tags `vX.Y.Z` and creates the GitHub release. While the version is below 1.0, a `feat:` bumps the minor
-and a `fix:` the patch. The Arch package in [WentTheFox/pacman-repo](https://github.com/WentTheFox/pacman-repo) follows the tag.
+and a `fix:` the patch.
+
+The Arch package is defined here, in `packaging/arch/PKGBUILD` (it builds from the release tag). The signed repository
+[WentTheFox/pacman-repo](https://github.com/WentTheFox/pacman-repo) (<https://pacman.went.tf>) checks the tags hourly, fetches this PKGBUILD, builds it and publishes the new
+version by itself, so a release needs no extra step. A packaging-only change (a dependency, an installed file) is a `pkgrel` bump in that file and also gets published.

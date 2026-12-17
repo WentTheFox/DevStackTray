@@ -7,7 +7,7 @@
       "changelog-path": "CHANGELOG.md",
       "include-component-in-tag": false,
       "bump-minor-pre-major": true,
-      "extra-files": ["dev-stack-tray"]
+      "extra-files": ["dev-stack-tray", "packaging/arch/PKGBUILD"]
     }
   }
 }
