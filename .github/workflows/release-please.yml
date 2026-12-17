@@ -1,0 +1,27 @@
+name: Release Please
+
+# release-please keeps a "release PR" up to date on main from Conventional Commits: merging it updates CHANGELOG.md and
+# version.txt, bumps VERSION in dev-stack-tray (the line marked x-release-please-version), tags vX.Y.Z and creates the GitHub release.
+# Nothing is built here. The Arch package lives in WentTheFox/pacman-repo (packages/dev-stack-tray/PKGBUILD): after a release,
+# bump pkgver and the sha256 of the tag's archive there.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

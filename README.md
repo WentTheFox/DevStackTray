@@ -124,3 +124,9 @@ sudo rm -f /etc/polkit-1/rules.d/50-dev-stack.rules
 ## License
 
 MIT
+
+## Releases
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, ...). The `Release Please` workflow keeps a release PR up to date on `main`;
+merging it updates `CHANGELOG.md`, bumps `VERSION` in `dev-stack-tray`, tags `vX.Y.Z` and creates the GitHub release. While the version is below 1.0, a `feat:` bumps the minor
+and a `fix:` the patch. The Arch package in [WentTheFox/pacman-repo](https://github.com/WentTheFox/pacman-repo) follows the tag.
