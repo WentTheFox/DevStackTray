@@ -1,0 +1,2 @@
+# The group whose members may start/stop the dev services without a password (see polkit/50-dev-stack-group.rules).
+g devstack -

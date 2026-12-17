@@ -18,6 +18,28 @@ Hover the icon to see every service's state.
 
 The default services are `postgresql`, `valkey`, `php-fpm`, `nginx` and `opensearch`.
 
+## Install with pacman (Arch Linux)
+
+A signed package for x86_64 and aarch64 comes from the `wentthefox` repository
+(<https://pacman.went.tf>, see [WentTheFox/pacman-repo](https://github.com/WentTheFox/pacman-repo) for adding it and trusting its key):
+
+```sh
+sudo pacman -S dev-stack-tray
+sudo usermod -aG devstack "$USER"      # optional: start/stop without a password prompt (log out and in again)
+dev-stack-tray &                       # or log in again: the package adds an autostart entry
+```
+
+The package installs `/usr/bin/dev-stack-tray`, the menu and autostart entries, and a polkit rule for the group `devstack` (created by the package) that covers the five default
+services. Extra services go in `~/.config/dev-stack-tray/services.txt` (same format as `services.example.txt`, installed under `/usr/share/doc/dev-stack-tray/`); to extend the
+passwordless rule to them:
+
+```sh
+dev-stack-tray --print-polkit-rule | sudo tee /etc/polkit-1/rules.d/50-dev-stack.rules >/dev/null
+```
+
+A rule in `/etc/polkit-1/rules.d` overrides the packaged one of the same name. The services themselves (`nginx`, `postgresql`, ...) are optional dependencies: install the ones you use and
+follow steps 1 and 2 below (initialise PostgreSQL, keep everything disabled at boot). Everything else on this page that mentions `install.sh` is for running from a git checkout.
+
 ## Setup from scratch
 
 These steps assume Arch Linux with KDE Plasma. Other distributions and desktops work as long as the desktop
@@ -76,6 +98,9 @@ The rule only covers the local, active session of that user, the units listed in
 `start`, `stop` and `restart` actions.
 
 ## Changing the services
+
+`~/.config/dev-stack-tray/services.txt` is read first (this is what an installed copy uses); `services.local.txt` next to the script is the fallback for a git checkout.
+Both have the same format.
 
 To add your own services without touching the tracked code, copy the example to an untracked file:
 
