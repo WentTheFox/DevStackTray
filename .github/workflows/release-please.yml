@@ -1,9 +1,8 @@
 name: Release Please
 
-# release-please keeps a "release PR" up to date on main from Conventional Commits: merging it updates CHANGELOG.md and
-# version.txt, bumps VERSION in dev-stack-tray (the line marked x-release-please-version), tags vX.Y.Z and creates the GitHub release.
-# Nothing is built here. The Arch package lives in WentTheFox/pacman-repo (packages/dev-stack-tray/PKGBUILD): after a release,
-# bump pkgver and the sha256 of the tag's archive there.
+# release-please keeps a "release PR" up to date on main from Conventional Commits: merging it updates CHANGELOG.md and version.txt,
+# bumps VERSION in dev-stack-tray and pkgver in packaging/arch/PKGBUILD (the lines marked x-release-please-version), tags vX.Y.Z and
+# creates the GitHub release. Nothing is built here: WentTheFox/pacman-repo checks the tags hourly and publishes the package to https://pacman.went.tf.
 on:
   push:
     branches: [main]
@@ -22,6 +21,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        id: rp
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # Start the package build in WentTheFox/pacman-repo right away instead of waiting for its hourly check.
+      # PACMAN_REPO_TOKEN: a fine-grained token limited to that repository with "Actions: read and write".
+      - name: Publish the package now
+        if: steps.rp.outputs.release_created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PACMAN_REPO_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::PACMAN_REPO_TOKEN is not set: pacman.went.tf picks the release up within the hour"
+          else
+            gh workflow run build.yml -R WentTheFox/pacman-repo
+          fi
